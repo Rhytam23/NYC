@@ -18,9 +18,6 @@ import {
   ShieldCheck,
   PiggyBank,
   Leaf,
-  Globe,
-  Mail,
-  FileText,
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -613,29 +610,9 @@ export default function LandingPage() {
                 Empowering gated communities with virtual microgrid intelligence
                 for a cleaner, self-reliant future.
               </p>
-              <div className="flex gap-4 pt-2">
-                <a
-                  href="#"
-                  className="text-muted-foreground hover:text-secondary"
-                >
-                  <Globe className="h-5 w-5" />
-                </a>
-                <a
-                  href="#"
-                  className="text-muted-foreground hover:text-secondary"
-                >
-                  <Mail className="h-5 w-5" />
-                </a>
-                <a
-                  href="#"
-                  className="text-muted-foreground hover:text-secondary"
-                >
-                  <FileText className="h-5 w-5" />
-                </a>
-              </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-10 w-full md:w-auto">
+            <div className="grid grid-cols-1 gap-10 w-full md:w-auto">
               <div>
                 <h4 className="font-label text-xs font-bold text-primary mb-4 uppercase tracking-wider">
                   Product
@@ -659,47 +636,8 @@ export default function LandingPage() {
                       href="/dashboard/ai-insights"
                       className="hover:text-secondary"
                     >
-                      API Docs
+                      AI Insights
                     </Link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-label text-xs font-bold text-primary mb-4 uppercase tracking-wider">
-                  Resources
-                </h4>
-                <ul className="space-y-2 font-body text-sm text-muted-foreground">
-                  <li>
-                    <a href="#" className="hover:text-secondary">
-                      Case Studies
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-secondary">
-                      Impact Reports
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-secondary">
-                      Community
-                    </a>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-label text-xs font-bold text-primary mb-4 uppercase tracking-wider">
-                  Legal
-                </h4>
-                <ul className="space-y-2 font-body text-sm text-muted-foreground">
-                  <li>
-                    <a href="#" className="hover:text-secondary">
-                      Privacy Policy
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-secondary">
-                      Terms of Service
-                    </a>
                   </li>
                 </ul>
               </div>

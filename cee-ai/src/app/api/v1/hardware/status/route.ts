@@ -4,6 +4,7 @@ import { MqttAdapter } from "@/lib/hardware/hal";
 import {
   buildMeta,
   checkRateLimit,
+  isHardwareAuthenticated,
   requireAuth,
   safeErrorResponse,
 } from "@/lib/security";
@@ -33,8 +34,7 @@ export async function GET(request: NextRequest) {
   if (authResponse) return authResponse;
 
   // Check for hardware JWT (gateway) or user session (dashboard)
-  const authHeader = request.headers.get("Authorization");
-  const isGatewayRequest = authHeader?.startsWith("Bearer hw-") || authHeader?.startsWith("Bearer ");
+  const isGatewayRequest = isHardwareAuthenticated(request);
 
   try {
     const systemStatus = await hal.getSystemStatus();
@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
         hardware_online: systemStatus.active_source === "MQTT_EDGE",
         status_label: getStatusLabel(systemStatus.active_source),
         status_color: getStatusColor(systemStatus.active_source),
-        gateway_online: MqttAdapter.isGatewayOnline("gw-block-a"), // TODO: dynamic gateway ID
+        gateway_online: MqttAdapter.isAnyGatewayOnline(),
       },
       meta,
     });

@@ -478,8 +478,8 @@ void loop() {
     http.begin(Config::API_ENDPOINT);
     http.addHeader("Content-Type", "application/json");
 
-    // Add authorization header JWT matching local env template
-    http.addHeader("Authorization", "Bearer cee_secure_demo_session_token_here");
+    // Paste a token made with: npm run hardware:token -- <gateway_id>
+    http.addHeader("Authorization", "Bearer PASTE_HARDWARE_TOKEN_HERE");
 
     Serial.print("[Cloud Client] Sending Telemetry JSON payload: ");
     Serial.println(requestBody);
