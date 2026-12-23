@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { createHmac, randomBytes } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
 // ---------------------------------------------------------------------------
 // 1. Rate Limiter — Sliding Window Counter (in-memory, no external deps)
@@ -186,14 +186,59 @@ export function getAuthenticatedUser(
   return null;
 }
 
+/** Values published in this repository. Anyone could sign tokens with them. */
+const PUBLISHED_SECRETS = new Set([
+  "super_secret_jwt_hmac_key_min_64_bytes_long",
+  "super_secret_hardware_jwt_key_min_64_bytes_long_here",
+]);
+
 /**
- * Check if a request has a valid hardware Bearer token.
- * In production, this would verify a signed JWT against HARDWARE_EDGE_JWT_SECRET.
- * Currently validates the token format as a stub.
+ * Read a signing secret. In production a missing or published value counts as
+ * not configured, so nothing can be signed or verified with it.
+ */
+function getSigningSecret(name: "JWT_SECRET_KEY" | "HARDWARE_EDGE_JWT_SECRET"): string | null {
+  const secret = process.env[name];
+  if (secret && !(process.env.NODE_ENV === "production" && PUBLISHED_SECRETS.has(secret))) {
+    return secret;
+  }
+  if (process.env.NODE_ENV === "production") {
+    console.error(`[security] ${name} is missing or still has its example value.`);
+  }
+  return null;
+}
+
+/** Verify an HS256 token and its expiry. Returns the payload, or null. */
+function verifyHs256(token: string, secret: string): Record<string, unknown> | null {
+  try {
+    const [header, body, signature, ...rest] = token.split(".");
+    if (!header || !body || !signature || rest.length > 0) return null;
+
+    const expected = createHmac("sha256", secret).update(`${header}.${body}`).digest();
+    const actual = Buffer.from(signature, "base64url");
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
+
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    if (typeof payload.exp !== "number" || Date.now() / 1000 > payload.exp) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Check if a request carries a gateway token signed with HARDWARE_EDGE_JWT_SECRET.
+ * Payload format: hardware/protocols/api-contract.md. Create one with
+ * `npm run hardware:token -- <gateway_id>`.
  */
 export function isHardwareAuthenticated(request: NextRequest): boolean {
   const authHeader = request.headers.get("Authorization");
-  return !!authHeader?.startsWith("Bearer ");
+  if (!authHeader?.startsWith("Bearer ")) return false;
+
+  const secret = getSigningSecret("HARDWARE_EDGE_JWT_SECRET");
+  if (!secret) return false;
+
+  const payload = verifyHs256(authHeader.slice("Bearer ".length).trim(), secret);
+  return typeof payload?.gateway_id === "string";
 }
 
 /**
@@ -278,6 +323,13 @@ export function requireRole(
 // 4. JWT Token Signing (HMAC-SHA256)
 // ---------------------------------------------------------------------------
 
+/** Local development may run without a configured secret; production may not. */
+function getSessionSecret(): string | null {
+  const secret = getSigningSecret("JWT_SECRET_KEY");
+  if (secret) return secret;
+  return process.env.NODE_ENV === "production" ? null : "development_only_session_secret";
+}
+
 /**
  * Create a signed session token using HMAC-SHA256.
  * This replaces the static dummy token from the login route.
@@ -288,8 +340,8 @@ export function createSessionToken(payload: {
   role: string;
   home_id: string | null;
 }): string {
-  const secret =
-    process.env.JWT_SECRET_KEY || "fallback_dev_secret_not_for_production";
+  const secret = getSessionSecret();
+  if (!secret) throw new Error("JWT_SECRET_KEY is not configured");
   const header = Buffer.from(
     JSON.stringify({ alg: "HS256", typ: "JWT" }),
   ).toString("base64url");
@@ -319,35 +371,9 @@ export function verifySessionToken(token: string): {
   home_id: string | null;
   exp?: number;
 } | null {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-    const [header, body, signature] = parts;
-    const secret =
-      process.env.JWT_SECRET_KEY || "fallback_dev_secret_not_for_production";
-    
-    // Verify signature
-    const expectedSignature = createHmac("sha256", secret)
-      .update(`${header}.${body}`)
-      .digest("base64url");
-
-    if (signature !== expectedSignature) {
-      return null;
-    }
-
-    const payload = JSON.parse(
-      Buffer.from(body, "base64url").toString("utf8"),
-    );
-
-    // Verify expiration
-    if (payload.exp && Date.now() / 1000 > payload.exp) {
-      return null;
-    }
-
-    return payload;
-  } catch {
-    return null;
-  }
+  const secret = getSessionSecret();
+  if (!secret) return null;
+  return verifyHs256(token, secret) as ReturnType<typeof verifySessionToken>;
 }
 
 // ---------------------------------------------------------------------------

@@ -443,12 +443,6 @@ export default function LoginPage() {
               <Key className="h-3.5 w-3.5" />
               <span>Zero-Trust Architecture</span>
             </div>
-            <a
-              href="#"
-              className="text-xs text-primary font-medium hover:underline"
-            >
-              Request Access
-            </a>
           </CardFooter>
         </Card>
       </div>

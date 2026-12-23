@@ -28,7 +28,11 @@ The JWT payload:
 }
 ```
 
-JWT is signed with `HARDWARE_EDGE_JWT_SECRET` (same secret on edge and cloud).
+JWT is signed with `HARDWARE_EDGE_JWT_SECRET` (same secret on edge and cloud). Create one with:
+
+```bash
+HARDWARE_EDGE_JWT_SECRET=... npm run hardware:token -- gw-block-a
+```
 
 ---
 

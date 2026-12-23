@@ -15,7 +15,6 @@ import {
   Zap,
   ShieldAlert,
   Settings,
-  HelpCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -374,16 +373,6 @@ export function DashboardTopBar({ onMenuClick }: DashboardTopBarProps) {
                   >
                     <Bell className="h-3.5 w-3.5 text-primary" />
                     Notifications
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsProfileDropdownOpen(false);
-                      alert("CEE-AI Grid Operations Center support portal is active. Incident ID: INC-87291.");
-                    }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-muted text-left font-bold text-foreground transition-colors"
-                  >
-                    <HelpCircle className="h-3.5 w-3.5 text-primary" />
-                    Help & Support
                   </button>
                   <button
                     onClick={() => {

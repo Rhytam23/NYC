@@ -130,6 +130,11 @@ export class MqttAdapter implements HalAdapter {
     return (Date.now() - last.getTime()) < 120_000; // 120 seconds
   }
 
+  /** True while at least one gateway has sent a recent heartbeat. */
+  static isAnyGatewayOnline(): boolean {
+    return [...gatewayHeartbeatCache.keys()].some((id) => this.isGatewayOnline(id));
+  }
+
   private isReadingFresh(reading: HardwareTelemetry): boolean {
     const age = (Date.now() - new Date(reading.timestamp).getTime()) / 1000;
     return age < STALENESS_TTL_SECONDS;
